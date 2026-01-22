@@ -1,0 +1,37 @@
+# Data Sources Configuration
+
+# Historical Match Data
+data_sources:
+  fifa_rankings:
+    description: "FIFA world rankings historical data"
+    format: "CSV"
+    update_frequency: "monthly"
+
+  world_cup_matches:
+    description: "Historical World Cup match results"
+    format: "CSV"
+    years_covered: "1930-2022"
+
+  international_friendlies:
+    description: "International friendly match results"
+    format: "CSV"
+
+  qualifying_matches:
+    description: "World Cup qualifying match results"
+    format: "CSV"
+
+# API Sources (for future real-time data)
+api_sources:
+  api_football:
+    base_url: "https://api-football-v1.p.rapidapi.com/v3"
+    rate_limit: "100 requests/day"
+
+  thesportsdb:
+    base_url: "https://www.thesportsdb.com/api/v1/json"
+    free_tier: true
+
+# Sample Data Files
+sample_data:
+  matches_file: "data/raw/matches.csv"
+  rankings_file: "data/raw/fifa_rankings.csv"
+  teams_file: "data/raw/teams.csv"
