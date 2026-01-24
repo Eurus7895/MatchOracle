@@ -10,8 +10,30 @@ MatchOracle is an AI-powered application that predicts FIFA World Cup 2026 match
 - **Model Persistence:** Save and load trained models for reuse
 - **Extensive Testing:** Unit tests with >80% code coverage
 - **Configurable:** YAML-based configuration for easy parameter tuning
+- **Web Application:** Beautiful, interactive web interface for match predictions
+- **REST API:** RESTful API endpoints for programmatic access
+
+## Live Demo
+
+Try the web application: Deploy to Heroku in 5 minutes! See [Heroku Quick Start](docs/heroku_quickstart.md)
 
 ## Quick Start
+
+### Option 1: Web Application (Recommended)
+
+Run the web application locally:
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run the web app
+python app.py
+
+# Open browser to http://localhost:5000
+```
+
+### Option 2: Command Line
 
 ### Installation
 
@@ -63,11 +85,21 @@ print(result)  # {'home_win': 0.45, 'draw': 0.30, 'away_win': 0.25}
 
 ```
 MatchOracle/
+├── app.py                  # Flask web application
+├── train_model.py          # Main training script
+├── Procfile                # Heroku deployment config
+├── runtime.txt             # Python version for Heroku
+├── requirements.txt        # Python dependencies
 ├── src/
 │   ├── data_processing/    # Data loading and cleaning
 │   ├── features/           # Feature engineering
 │   ├── models/             # ML model implementations
 │   └── utils/              # Utility functions
+├── templates/              # HTML templates
+│   └── index.html          # Web interface
+├── static/                 # Static assets (CSS, JS)
+│   ├── css/style.css
+│   └── js/app.js
 ├── data/
 │   ├── raw/                # Raw historical data
 │   ├── processed/          # Processed data
@@ -76,15 +108,71 @@ MatchOracle/
 │   ├── model_config.yaml
 │   └── data_sources.yaml
 ├── tests/                  # Test suite
-├── docs/                   # Documentation
-├── train_model.py          # Main training script
-└── requirements.txt        # Python dependencies
+└── docs/                   # Documentation
 ```
+
+## API Endpoints
+
+The web application provides the following REST API endpoints:
+
+### `GET /api/teams`
+Get list of available teams for predictions.
+
+**Response:**
+```json
+{
+  "teams": ["Brazil", "Argentina", "Germany", ...],
+  "count": 20
+}
+```
+
+### `POST /api/predict`
+Predict match outcome between two teams.
+
+**Request:**
+```json
+{
+  "home_team": "Brazil",
+  "away_team": "Argentina",
+  "is_neutral": false
+}
+```
+
+**Response:**
+```json
+{
+  "match": {
+    "home_team": "Brazil",
+    "away_team": "Argentina",
+    "is_neutral": false
+  },
+  "prediction": {
+    "home_win": 0.45,
+    "draw": 0.30,
+    "away_win": 0.25
+  },
+  "predicted_result": "home_win",
+  "winner": "Brazil",
+  "confidence": 0.45,
+  "team_info": {
+    "home": {"rank": 1, "points": 1837.56},
+    "away": {"rank": 2, "points": 1770.65}
+  }
+}
+```
+
+### `GET /api/health`
+Health check endpoint.
+
+### `GET /api/stats`
+Get model statistics and information.
 
 ## Documentation
 
 - **[Quick Start Guide](docs/quick_start.md)** - Get up and running quickly
 - **[Architecture](docs/architecture.md)** - System design and components
+- **[Heroku Deployment](docs/heroku_quickstart.md)** - Deploy to Heroku in 5 minutes
+- **[Full Deployment Guide](docs/deployment.md)** - Complete deployment documentation
 - **[CLAUDE.md](CLAUDE.md)** - AI assistant development guide
 
 ## Model Performance
