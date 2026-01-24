@@ -16,8 +16,8 @@ seaborn>=0.12.0
 requests>=2.31.0
 beautifulsoup4>=4.12.0
 
-# Model Tracking and Experimentation
-mlflow>=2.8.0
+# Model Tracking and Experimentation (optional for production)
+# mlflow>=2.8.0
 
 # Configuration
 pyyaml>=6.0
@@ -30,7 +30,11 @@ pytest-cov>=4.1.0
 python-dotenv>=1.0.0
 joblib>=1.3.0
 
-# API (if needed)
-# flask>=2.3.0
+# Web Framework
+flask>=3.0.0
+flask-cors>=4.0.0
+gunicorn>=21.2.0
+
+# API (for future enhancements)
 # fastapi>=0.100.0
 # uvicorn>=0.23.0
