@@ -32,14 +32,41 @@ class DataLoader:
         Returns:
             DataFrame with match data
         """
-        filepath = self.data_dir / filename
-        if not filepath.exists():
-            logger.warning(f"File {filepath} not found. Generating sample data.")
-            return self._generate_sample_matches()
+        # Try processed data first
+        processed_path = Path("data/processed/training_data.csv")
+        if processed_path.exists():
+            logger.info(f"Loading processed training data from {processed_path}")
+            df = pd.read_csv(processed_path)
+            logger.info(f"Loaded {len(df)} matches from processed data")
+            return df
 
-        df = pd.read_csv(filepath)
-        logger.info(f"Loaded {len(df)} matches from {filename}")
-        return df
+        # Try international results
+        intl_results = Path("data/raw/international_results.csv")
+        if intl_results.exists():
+            logger.info(f"Loading international results from {intl_results}")
+            df = pd.read_csv(intl_results)
+            # Process on the fly
+            df['date'] = pd.to_datetime(df['date'])
+            if 'result' not in df.columns:
+                df['result'] = df.apply(
+                    lambda row: 'home_win' if row['home_score'] > row['away_score']
+                    else ('away_win' if row['home_score'] < row['away_score'] else 'draw'),
+                    axis=1
+                )
+            logger.info(f"Loaded {len(df)} matches from international results")
+            return df
+
+        # Try legacy matches.csv
+        filepath = self.data_dir / filename
+        if filepath.exists():
+            df = pd.read_csv(filepath)
+            logger.info(f"Loaded {len(df)} matches from {filename}")
+            return df
+
+        # Fall back to sample data
+        logger.warning(f"No real data found. Generating sample data.")
+        logger.warning(f"Run 'python scripts/download_real_data.py' to get real data!")
+        return self._generate_sample_matches()
 
     def load_rankings(self, filename: str = "fifa_rankings.csv") -> pd.DataFrame:
         """
@@ -51,14 +78,48 @@ class DataLoader:
         Returns:
             DataFrame with rankings data
         """
-        filepath = self.data_dir / filename
-        if not filepath.exists():
-            logger.warning(f"File {filepath} not found. Generating sample data.")
-            return self._generate_sample_rankings()
+        # Try processed rankings first
+        processed_path = Path("data/processed/rankings_clean.csv")
+        if processed_path.exists():
+            logger.info(f"Loading processed rankings from {processed_path}")
+            df = pd.read_csv(processed_path)
+            # Ensure required columns exist
+            if 'team' not in df.columns:
+                if 'country_full' in df.columns:
+                    df['team'] = df['country_full']
+            if 'points' not in df.columns:
+                if 'total_points' in df.columns:
+                    df['points'] = df['total_points']
+            logger.info(f"Loaded rankings for {len(df)} teams")
+            return df
 
-        df = pd.read_csv(filepath)
-        logger.info(f"Loaded rankings data from {filename}")
-        return df
+        # Try raw FIFA rankings
+        raw_path = self.data_dir / filename
+        if raw_path.exists():
+            logger.info(f"Loading raw rankings from {raw_path}")
+            df = pd.read_csv(raw_path)
+            # Standardize column names
+            column_mapping = {
+                'country_full': 'team',
+                'total_points': 'points',
+                'rank_date': 'date'
+            }
+            for old_col, new_col in column_mapping.items():
+                if old_col in df.columns and new_col not in df.columns:
+                    df[new_col] = df[old_col]
+
+            # Get latest ranking for each team
+            if 'date' in df.columns:
+                df['date'] = pd.to_datetime(df['date'])
+                df = df.sort_values('date').groupby('team').last().reset_index()
+
+            logger.info(f"Loaded rankings for {len(df)} teams")
+            return df
+
+        # Fall back to sample data
+        logger.warning(f"No real rankings data found. Generating sample data.")
+        logger.warning(f"Run 'python scripts/download_real_data.py' to get real data!")
+        return self._generate_sample_rankings()
 
     def _generate_sample_matches(self, n_matches: int = 1000) -> pd.DataFrame:
         """
